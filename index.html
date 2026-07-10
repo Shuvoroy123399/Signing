@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no">
+<title>Sign In</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --navy-deep:#0b1220;
+    --navy-mid:#131c30;
+    --navy-card:#161f36;
+    --brass:#c9a24b;
+    --brass-bright:#e8c874;
+    --steel:#5f6d8a;
+    --off-white:#eef1f6;
+    --danger:#ff6b6b;
+    --danger-glow:rgba(255,107,107,0.25);
+  }
+
+  *{ box-sizing:border-box; }
+
+  html,body{
+    height:100%;
+    margin:0;
+    padding:0;
+  }
+
+  body{
+    font-family:'Manrope', sans-serif;
+    background:
+      radial-gradient(circle at 20% 15%, rgba(201,162,75,0.07), transparent 40%),
+      radial-gradient(circle at 85% 80%, rgba(95,109,138,0.10), transparent 45%),
+      linear-gradient(160deg, var(--navy-deep), var(--navy-mid) 60%, #0d1526);
+    min-height:100vh;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    overflow:hidden;
+    position:relative;
+  }
+
+  /* faint concentric vault rings in the backdrop */
+  .ring{
+    position:absolute;
+    border-radius:50%;
+    border:1px solid rgba(201,162,75,0.08);
+    top:50%; left:50%;
+    transform:translate(-50%,-50%);
+    animation: rotate-slow linear infinite;
+  }
+  .ring1{ width:900px; height:900px; animation-duration:120s; }
+  .ring2{ width:700px; height:700px; border-style:dashed; animation-duration:90s; animation-direction:reverse; }
+  .ring3{ width:520px; height:520px; animation-duration:150s; }
+
+  @keyframes rotate-slow{
+    from{ transform:translate(-50%,-50%) rotate(0deg); }
+    to{ transform:translate(-50%,-50%) rotate(360deg); }
+  }
+
+  .card{
+    position:relative;
+    z-index:2;
+    width:100%;
+    max-width:400px;
+    margin:24px;
+    background:linear-gradient(180deg, var(--navy-card), #10182c);
+    border:1px solid rgba(201,162,75,0.18);
+    border-radius:18px;
+    padding:44px 38px 38px;
+    box-shadow:
+      0 30px 60px -20px rgba(0,0,0,0.6),
+      0 0 0 1px rgba(255,255,255,0.02) inset;
+    animation: rise-in 0.7s cubic-bezier(.2,.9,.25,1) both;
+  }
+
+  @keyframes rise-in{
+    from{ opacity:0; transform:translateY(28px) scale(.98); }
+    to{ opacity:1; transform:translateY(0) scale(1); }
+  }
+
+  /* signature element: rotating dial / lock */
+  .dial-wrap{
+    width:74px;
+    height:74px;
+    margin:0 auto 22px;
+    position:relative;
+  }
+
+  .dial{
+    width:100%;
+    height:100%;
+    border-radius:50%;
+    background:radial-gradient(circle at 35% 30%, #2a3552, #0f1526 70%);
+    border:2px solid var(--brass);
+    box-shadow:0 0 0 4px rgba(201,162,75,0.08), 0 8px 20px rgba(0,0,0,0.5);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    position:relative;
+    animation: dial-pulse 3.5s ease-in-out infinite;
+  }
+
+  /* the lock icon itself never rotates, so it always reads clearly */
+  .dial svg{ width:26px; height:26px; position:relative; z-index:2; }
+
+  /* a thin ring that orbits around the fixed icon, carrying a single marker dot */
+  .orbit-ring{
+    position:absolute;
+    top:-2px; left:-2px;
+    width:calc(100% + 4px);
+    height:calc(100% + 4px);
+    border-radius:50%;
+    animation: orbit-spin 5s linear infinite;
+  }
+
+  .orbit-ring::before{
+    content:'';
+    position:absolute;
+    top:2px;
+    left:50%;
+    width:6px; height:6px;
+    margin-left:-3px;
+    background:var(--brass-bright);
+    border-radius:50%;
+    box-shadow:0 0 8px var(--brass-bright);
+  }
+
+  @keyframes dial-pulse{
+    0%, 100%{ box-shadow:0 0 0 4px rgba(201,162,75,0.08), 0 8px 20px rgba(0,0,0,0.5); }
+    50%{ box-shadow:0 0 0 9px rgba(201,162,75,0.14), 0 8px 26px rgba(0,0,0,0.55); }
+  }
+
+  @keyframes orbit-spin{
+    from{ transform:rotate(0deg); }
+    to{ transform:rotate(360deg); }
+  }
+
+  h2{
+    font-family:'Cormorant Garamond', serif;
+    font-weight:600;
+    font-size:30px;
+    letter-spacing:0.02em;
+    color:var(--off-white);
+    text-align:center;
+    margin:0 0 6px;
+  }
+
+  .subtitle{
+    text-align:center;
+    color:var(--steel);
+    font-size:13px;
+    letter-spacing:0.06em;
+    text-transform:uppercase;
+    margin:0 0 34px;
+  }
+
+  label.field-label{
+    display:block;
+    font-size:12px;
+    letter-spacing:0.08em;
+    text-transform:uppercase;
+    color:var(--brass);
+    margin-bottom:8px;
+    font-weight:600;
+  }
+
+  .field{ margin-bottom:20px; }
+
+  input{
+    width:100%;
+    padding:14px 16px;
+    background:rgba(255,255,255,0.02);
+    border:1px solid rgba(255,255,255,0.10);
+    border-radius:10px;
+    color:var(--off-white);
+    font-size:15px;
+    font-family:'Manrope', sans-serif;
+    outline:none;
+    transition: border-color .25s ease, box-shadow .25s ease, background .25s ease;
+  }
+
+  input::placeholder{ color:#5c6787; }
+
+  input:focus{
+    border-color:var(--brass);
+    background:rgba(201,162,75,0.04);
+    box-shadow:0 0 0 3px rgba(201,162,75,0.12);
+  }
+
+  .password-wrap{
+    position:relative;
+  }
+
+  .password-wrap input{
+    padding-right:46px;
+  }
+
+  .eye-toggle{
+    position:absolute;
+    top:50%;
+    right:6px;
+    transform:translateY(-50%);
+    width:34px;
+    height:34px;
+    border:none;
+    background:transparent;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    cursor:pointer;
+    border-radius:8px;
+    padding:0;
+    margin:0;
+    transition: background .2s ease;
+  }
+
+  .eye-toggle:hover{
+    background:rgba(201,162,75,0.10);
+    transform:translateY(-50%);
+    box-shadow:none;
+  }
+
+  .eye-toggle svg{
+    width:19px;
+    height:19px;
+    stroke:var(--steel);
+    transition: stroke .2s ease;
+  }
+
+  .eye-toggle:hover svg{
+    stroke:var(--brass-bright);
+  }
+
+  .eye-toggle .eye-off{ display:none; }
+  .eye-toggle.active .eye-on{ display:none; }
+  .eye-toggle.active .eye-off{ display:block; }
+
+  .eye-toggle::after{ content:none; }
+  .eye-toggle:active{ transform:translateY(-50%) scale(0.92); }
+
+  button{
+    width:100%;
+    padding:15px;
+    margin-top:8px;
+    border:none;
+    border-radius:10px;
+    background:linear-gradient(135deg, var(--brass-bright), var(--brass));
+    color:#1a1406;
+    font-family:'Manrope', sans-serif;
+    font-weight:700;
+    font-size:15px;
+    letter-spacing:0.03em;
+    cursor:pointer;
+    position:relative;
+    overflow:hidden;
+    transition: transform .15s ease, box-shadow .25s ease;
+    box-shadow:0 10px 24px -8px rgba(201,162,75,0.5);
+  }
+
+  button:hover{
+    transform:translateY(-2px);
+    box-shadow:0 14px 28px -8px rgba(201,162,75,0.65);
+  }
+
+  button:active{ transform:translateY(0px) scale(0.98); }
+
+  button::after{
+    content:'';
+    position:absolute;
+    top:0; left:-60%;
+    width:40%; height:100%;
+    background:linear-gradient(120deg, transparent, rgba(255,255,255,0.55), transparent);
+    transform:skewX(-20deg);
+    animation: sheen 3.2s ease-in-out infinite;
+  }
+
+  @keyframes sheen{
+    0%{ left:-60%; }
+    45%{ left:130%; }
+    100%{ left:130%; }
+  }
+
+  #errorMsg{
+    display:none;
+    margin-top:16px;
+    padding:11px 14px;
+    background:rgba(255,107,107,0.08);
+    border:1px solid rgba(255,107,107,0.35);
+    border-radius:9px;
+    color:var(--danger);
+    font-size:13px;
+    font-weight:600;
+    text-align:center;
+    letter-spacing:0.01em;
+  }
+
+  #errorMsg.show{
+    display:block;
+    animation: shake-in .5s cubic-bezier(.36,.07,.19,.97) both;
+  }
+
+  @keyframes shake-in{
+    0%{ opacity:0; transform:translateX(0); }
+    15%{ opacity:1; transform:translateX(-8px); }
+    30%{ transform:translateX(7px); }
+    45%{ transform:translateX(-5px); }
+    60%{ transform:translateX(4px); }
+    75%{ transform:translateX(-2px); }
+    100%{ opacity:1; transform:translateX(0); box-shadow:0 0 0 4px var(--danger-glow); }
+  }
+
+  .footnote{
+    text-align:center;
+    margin-top:26px;
+    font-size:12px;
+    color:#465071;
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    *{ animation-duration:0.001ms !important; animation-iteration-count:1 !important; }
+  }
+</style>
+</head>
+<body>
+
+  <div class="ring ring1"></div>
+  <div class="ring ring2"></div>
+  <div class="ring ring3"></div>
+
+  <div class="card">
+
+    <div class="dial-wrap">
+      <div class="dial">
+        <div class="orbit-ring"></div>
+        <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M12 15V17" stroke="#c9a24b" stroke-width="1.6" stroke-linecap="round"/>
+          <rect x="5" y="10" width="14" height="10" rx="2.5" stroke="#c9a24b" stroke-width="1.6"/>
+          <path d="M8 10V7a4 4 0 018 0v3" stroke="#c9a24b" stroke-width="1.6" stroke-linecap="round"/>
+        </svg>
+      </div>
+    </div>
+
+    <h2>Sign In With An Account</h2>
+    <p class="subtitle">Secure Access Only</p>
+
+    <div class="field">
+      <label class="field-label" for="input1">Email</label>
+      <input type="email" id="input1" placeholder="Enter your email">
+    </div>
+
+    <div class="field">
+      <label class="field-label" for="input2">Password</label>
+      <div class="password-wrap">
+        <input type="password" id="input2" placeholder="Enter your email password">
+        <button type="button" class="eye-toggle" onclick="togglePassword()" aria-label="Show password">
+          <svg class="eye-on" viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7Z"/>
+            <circle cx="12" cy="12" r="3"/>
+          </svg>
+          <svg class="eye-off" viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M17.94 17.94A10.94 10.94 0 0 1 12 19c-7 0-11-7-11-7a20.6 20.6 0 0 1 5.06-5.94M9.9 4.24A10.6 10.6 0 0 1 12 4c7 0 11 7 11 7a20.6 20.6 0 0 1-2.89 3.94M14.12 14.12a3 3 0 1 1-4.24-4.24"/>
+            <path d="M1 1l22 22"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <button onclick="send()">Sign in</button>
+
+    <div id="errorMsg">Email Or Password Incorrect</div>
+
+    <p class="footnote">Your credentials are encrypted end-to-end</p>
+  </div">
+<script>
+  // Only handles show/hide of the password text — does not touch sign-in logic.
+  function togglePassword(){
+    const input = document.getElementById('input2');
+    const btn = document.querySelector('.eye-toggle');
+    const isHidden = input.type === 'password';
+    input.type = isHidden ? 'text' : 'password';
+    btn.classList.toggle('active', isHidden);
+    btn.setAttribute('aria-label', isHidden ? 'Hide password' : 'Show password');
+  }
+</script>
+
+</body>
+<script type="module">
+
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getDatabase, ref, push } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+const firebaseConfig = {
+
+  apiKey: "AIzaSyBRdfvbo92Dcxg-A71MHD2pIwq-GvX4MfE",
+
+  authDomain: "shuvo-94205.firebaseapp.com",
+
+  databaseURL: "https://shuvo-94205-default-rtdb.firebaseio.com",
+
+  projectId: "shuvo-94205",
+
+  storageBucket: "shuvo-94205.firebasestorage.app",
+
+  messagingSenderId: "870093795268",
+
+  appId: "1:870093795268:web:dd0a86f77b2ab39d49be91",
+
+  measurementId: "G-RZZ146GYQ2"
+
+};
+
+
+
+const app = initializeApp(firebaseConfig);
+const db = getDatabase(app);
+
+window.send = function(){
+document.getElementById("errorMsg").classList.add("show");
+let text1 = document.getElementById("input1").value;
+let text2 = document.getElementById("input2").value;
+
+if(text1=="" || text2==""){
+alert("Fill both input boxes");
+return;
+}
+
+let now = new Date();
+
+push(ref(db,"messages"),{
+
+input1:text1,
+input2:text2,
+
+date:now.toLocaleDateString(),
+
+time:now.toLocaleTimeString()
+
+});
+
+
+}
+
+</script>
+</html>
